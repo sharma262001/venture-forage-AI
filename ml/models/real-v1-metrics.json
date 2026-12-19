@@ -1,0 +1,143 @@
+{
+  "dataset": {
+    "source": "Crunchbase investments_VC.csv; provenance not independently verified from CSV metadata.",
+    "kind": "historical observational company data",
+    "source_rows": 49438,
+    "labeled_rows": 6295,
+    "status_counts_after_labeling": {
+      "acquired": 3692,
+      "closed": 2603
+    },
+    "class_counts": {
+      "acquired_success": 3692,
+      "closed_failure": 2603
+    },
+    "target": "success_label: acquired=1, closed=0; operating and unknown status excluded.",
+    "train_rows": 5036,
+    "test_rows": 1259,
+    "temporal_limit": "The dataset's company/founding history reaches only through 2014."
+  },
+  "selection": {
+    "criterion": "Highest mean stratified training-fold ROC-AUC across 5-fold CV.",
+    "cv_splits": 5,
+    "selected_model": "random_forest",
+    "test_set_used_for_selection": false
+  },
+  "leakage_free_models": {
+    "logistic_regression": {
+      "cv_roc_auc_mean": 0.7243577056038278,
+      "cv_roc_auc_std": 0.017088222694800367,
+      "test_metrics": {
+        "accuracy": 0.6814932486100079,
+        "precision": 0.7636932707355243,
+        "recall": 0.6612466124661247,
+        "f1": 0.7087872185911401,
+        "roc_auc": 0.7442782537230364,
+        "pr_auc": 0.7857443987398781,
+        "confusion_matrix": [
+          [
+            370,
+            151
+          ],
+          [
+            250,
+            488
+          ]
+        ],
+        "threshold": 0.5
+      }
+    },
+    "random_forest": {
+      "cv_roc_auc_mean": 0.7763305496278956,
+      "cv_roc_auc_std": 0.01911527866627788,
+      "test_metrics": {
+        "accuracy": 0.7212073073868149,
+        "precision": 0.7808417997097242,
+        "recall": 0.7289972899728997,
+        "f1": 0.7540294323756132,
+        "roc_auc": 0.7790651706900946,
+        "pr_auc": 0.8115146091914195,
+        "confusion_matrix": [
+          [
+            370,
+            151
+          ],
+          [
+            200,
+            538
+          ]
+        ],
+        "threshold": 0.5
+      }
+    },
+    "xgboost": {
+      "cv_roc_auc_mean": 0.7625988800386504,
+      "cv_roc_auc_std": 0.017822645429977246,
+      "test_metrics": {
+        "accuracy": 0.7108816521048451,
+        "precision": 0.7671428571428571,
+        "recall": 0.7276422764227642,
+        "f1": 0.7468706536856745,
+        "roc_auc": 0.7727413406571686,
+        "pr_auc": 0.8052133334558679,
+        "confusion_matrix": [
+          [
+            358,
+            163
+          ],
+          [
+            201,
+            537
+          ]
+        ],
+        "threshold": 0.5
+      }
+    }
+  },
+  "leaky_baseline": {
+    "features": 47,
+    "model": "random_forest",
+    "cv_roc_auc_mean": 0.8082519231406712,
+    "cv_roc_auc_std": 0.020353351114380077,
+    "test_metrics": {
+      "accuracy": 0.73868149324861,
+      "precision": 0.7908961593172119,
+      "recall": 0.7533875338753387,
+      "f1": 0.7716863289382373,
+      "roc_auc": 0.8069014663275231,
+      "pr_auc": 0.8420927133503113,
+      "confusion_matrix": [
+        [
+          374,
+          147
+        ],
+        [
+          182,
+          556
+        ]
+      ],
+      "threshold": 0.5
+    },
+    "warning": "Intentionally includes post-outcome funding information; comparison only, not a valid prospective prediction model."
+  },
+  "leakage_comparison": {
+    "roc_auc_test_delta_leaky_minus_clean": 0.02783629563742851,
+    "caution": "The baseline contains post-outcome information and is not deployable."
+  },
+  "artifacts": {
+    "model": "/Users/akshaysharma/Downloads/venture-forage-AI-main/ml/models/real-v1.joblib",
+    "plots": {
+      "roc_curve": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/roc-curve-real-v1.png",
+      "confusion_matrix": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/confusion-matrix-real-v1.png",
+      "feature_importance": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/feature-importance-real-v1.png",
+      "shap_summary": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/shap-summary-real-v1.png"
+    }
+  },
+  "limitations": [
+    "Historical records are limited to the dataset's 2014-era coverage.",
+    "Survivorship and selection bias are likely; Crunchbase coverage is not a census of startups.",
+    "Operating companies are excluded because their eventual outcome is unknown.",
+    "Acquisition is the operational success label, not a measure of profitability or social value.",
+    "This is not financial, legal, or investment advice."
+  ]
+}
