@@ -1,0 +1,101 @@
+{
+  "dataset": {
+    "kind": "synthetic",
+    "rows": 10000,
+    "positive_label_rate": 0.4549,
+    "target": "success_label",
+    "definition_status": "Unverified: source documentation did not specify how success_label was generated.",
+    "train_rows": 8000,
+    "test_rows": 2000
+  },
+  "selection": {
+    "criterion": "Highest mean stratified cross-validation ROC-AUC on the training split.",
+    "selected_model": "xgboost",
+    "final_test_set_used_once_per_candidate": true
+  },
+  "models": {
+    "logistic_regression": {
+      "best_cv_roc_auc": 0.6918587219429173,
+      "best_params": {
+        "classifier__C": 0.1
+      },
+      "test_metrics": {
+        "accuracy": 0.6355,
+        "precision": 0.5993413830954994,
+        "recall": 0.6,
+        "f1": 0.5996705107084019,
+        "roc_auc": 0.6954582115132575,
+        "confusion_matrix": [
+          [
+            725,
+            365
+          ],
+          [
+            364,
+            546
+          ]
+        ],
+        "threshold": 0.5
+      }
+    },
+    "random_forest": {
+      "best_cv_roc_auc": 0.6920632033034,
+      "best_params": {
+        "classifier__n_estimators": 400,
+        "classifier__min_samples_leaf": 1,
+        "classifier__max_depth": 12
+      },
+      "test_metrics": {
+        "accuracy": 0.631,
+        "precision": 0.5979498861047836,
+        "recall": 0.5769230769230769,
+        "f1": 0.587248322147651,
+        "roc_auc": 0.6815636656921061,
+        "confusion_matrix": [
+          [
+            737,
+            353
+          ],
+          [
+            385,
+            525
+          ]
+        ],
+        "threshold": 0.5
+      }
+    },
+    "xgboost": {
+      "best_cv_roc_auc": 0.6933719376396814,
+      "best_params": {
+        "classifier__subsample": 0.8,
+        "classifier__n_estimators": 350,
+        "classifier__max_depth": 3,
+        "classifier__learning_rate": 0.03,
+        "classifier__colsample_bytree": 0.8
+      },
+      "test_metrics": {
+        "accuracy": 0.6385,
+        "precision": 0.6248331108144193,
+        "recall": 0.5142857142857142,
+        "f1": 0.5641952983725136,
+        "roc_auc": 0.6889363847162012,
+        "confusion_matrix": [
+          [
+            809,
+            281
+          ],
+          [
+            442,
+            468
+          ]
+        ],
+        "threshold": 0.5
+      }
+    }
+  },
+  "warnings": [
+    "Synthetic-data results describe only the supplied synthetic label, not real startup outcomes.",
+    "Investigate possible leakage if any test ROC-AUC is unusually high (for example, >= 0.95)."
+  ],
+  "artifact": "C:\\Users\\princ\\OneDrive\\Desktop\\ventureforge-ai\\ml\\models\\synthetic-v1.joblib"
+}

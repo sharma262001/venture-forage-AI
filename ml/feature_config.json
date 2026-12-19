@@ -1,0 +1,62 @@
+{
+  "target": "success_label",
+  "id_columns": ["permalink", "name", "homepage_url"],
+  "drop_leakage": [
+    "status",
+    "last_funding_at",
+    "funding_total_usd",
+    "funding_rounds",
+    "round_A",
+    "round_B",
+    "round_C",
+    "round_D",
+    "round_E",
+    "round_F",
+    "round_G",
+    "round_H",
+    "post_ipo_equity",
+    "post_ipo_debt",
+    "private_equity",
+    "debt_financing",
+    "secondary_market",
+    "product_crowdfunding",
+    "undisclosed"
+  ],
+  "drop_redundant": {
+    "founded_at": "Used only to derive months_to_first_funding and missing indicators.",
+    "first_funding_at": "Used only to derive months_to_first_funding and missing indicators.",
+    "category_list": "Reduced to a primary category before modeling."
+  },
+  "categorical_features": ["market", "category", "country_code", "state_code"],
+  "numeric_features": [
+    "seed",
+    "angel",
+    "venture",
+    "grant",
+    "convertible_note",
+    "equity_crowdfunding",
+    "founded_year",
+    "months_to_first_funding",
+    "founded_year_missing",
+    "months_to_first_funding_missing",
+    "founded_at_missing",
+    "first_funding_at_missing",
+    "seed_missing",
+    "angel_missing",
+    "venture_missing",
+    "grant_missing",
+    "convertible_note_missing",
+    "equity_crowdfunding_missing"
+  ],
+  "categorical_top_n": 25,
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_splits": 5
+  },
+  "notes": [
+    "Target is acquired (1) versus closed (0); operating and unknown-outcome companies are excluded.",
+    "The main feature allow-list uses early-stage information only and excludes post-outcome funding and status fields.",
+    "Top-N categories are learned separately within each training fold."
+  ]
+}
