@@ -15,5 +15,22 @@ data/processed/*
 reports/generated/*
 !reports/generated/.gitkeep
 
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+data/raw/
+ml/models/*.pkl
+ml/models/*.joblib
+ml/models/*
+!ml/models/*-metrics.json
+!ml/models/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+reports/generated/*
+!reports/generated/.gitkeep
+
 !ml/models/real-v1.joblib
 !reports/generated/*.png
