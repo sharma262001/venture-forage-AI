@@ -5,7 +5,7 @@ from typing import Any
 from agents import finance, market, marketing, reviewer, strategy, technology
 from agents.schemas import AgentOutput
 from ml.explain import explain_record
-from ml.preprocess import feature_columns
+from ml.preprocess import prepare_model_input
 from ml.risk import predict_risk
 
 
@@ -35,7 +35,7 @@ def analyze_startup(
         "disclaimer": "Advisory output, not financial, legal, or investment advice.",
     }
     if model_artifact is not None:
-        model_input = {key: idea[key] for key in feature_columns(model_artifact["config"]) if key in idea}
+        model_input = prepare_model_input(idea, model_artifact["config"])
         risk_assessment = predict_risk(model_input, model_artifact["model"], model_artifact["config"])
         result["ml_explanation"] = explain_record(model_input, model_artifact)
     if risk_assessment is not None:

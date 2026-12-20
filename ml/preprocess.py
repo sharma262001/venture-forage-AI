@@ -28,6 +28,27 @@ def feature_columns(config: dict[str, Any]) -> list[str]:
     return [*config["numeric_features"], *config["categorical_features"]]
 
 
+def prepare_model_input(record: dict[str, Any], config: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Keep actual model features and derive missingness indicators from supplied values."""
+    cfg = config or load_config()
+    columns = feature_columns(cfg)
+    model_input = {column: record[column] for column in columns if column in record}
+    missing_sources = {
+        "founded_at_missing": "founded_year",
+        "first_funding_at_missing": "months_to_first_funding",
+    }
+    for column in columns:
+        if not column.endswith("_missing"):
+            continue
+        source = missing_sources.get(column, column.removesuffix("_missing"))
+        if source in record:
+            value = record[source]
+            model_input[column] = int(value is None or pd.isna(value))
+        elif column not in model_input:
+            model_input[column] = 1
+    return model_input
+
+
 def assert_no_leakage(config: dict[str, Any]) -> None:
     forbidden = set(config.get("id_columns", [])) | set(config.get("drop_leakage", []))
     forbidden |= set(config.get("drop_redundant", {})) | {config["target"]}

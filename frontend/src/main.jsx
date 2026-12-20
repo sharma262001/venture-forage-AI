@@ -14,6 +14,7 @@ const fieldSections = [
       ["value_proposition", "Value proposition", "text", "Why customers should choose you"],
       ["business_model", "Business model", "text", "B2B, subscription, marketplace..."],
       ["acquisition_channel", "Acquisition channel", "text", "Sales, content, partnerships..."],
+      ["founded_year", "Company founded year", "number", "2022"],
     ],
   },
   {
@@ -24,11 +25,18 @@ const fieldSections = [
       ["funding_stage", "Funding stage", "text", "Seed"],
       ["market_size_usd", "Estimated market size (USD)", "number", "100000000"],
       ["competitors", "Competitors", "text", "Comma-separated names"],
+      ["months_to_first_funding", "Months from founding to first funding", "number", "8"],
     ],
   },
   {
     title: "Finance",
     fields: [
+      ["seed", "Seed funding (USD)", "number", "100000"],
+      ["angel", "Angel funding (USD)", "number", "50000"],
+      ["venture", "Venture funding (USD)", "number", "500000"],
+      ["grant", "Grant funding (USD)", "number", "0"],
+      ["convertible_note", "Convertible notes (USD)", "number", "0"],
+      ["equity_crowdfunding", "Equity crowdfunding (USD)", "number", "0"],
       ["cash_on_hand_usd", "Cash on hand", "number", "250000"],
       ["burn_rate_usd", "Monthly burn", "number", "50000"],
       ["total_funding_usd", "Total funding", "number", "500000"],
@@ -68,9 +76,11 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [active, setActive] = useState("analyze");
+  const [health, setHealth] = useState(null);
 
   useEffect(() => {
     fetch("/api/dashboard").then((response) => response.ok ? response.json() : null).then(setDashboard).catch(() => null);
+    fetch("/api/health").then((response) => response.ok ? response.json() : null).then(setHealth).catch(() => setHealth(null));
   }, []);
 
   const submit = async (event) => {
@@ -85,7 +95,8 @@ function App() {
     }
     ["cash_on_hand_usd", "burn_rate_usd", "total_funding_usd", "total_funding_used_usd", "annual_revenue_usd",
       "team_size", "customer_acquisition_cost_usd", "customer_lifetime_value_usd", "retention_rate_percentage",
-      "churn_rate_percentage", "market_size_usd", "monthly_growth_rate"].forEach((key) => {
+      "churn_rate_percentage", "market_size_usd", "monthly_growth_rate", "seed", "angel", "venture", "grant",
+      "convertible_note", "equity_crowdfunding", "founded_year", "months_to_first_funding"].forEach((key) => {
       if (payload[key] !== undefined) payload[key] = Number(payload[key]);
     });
     try {
@@ -118,20 +129,20 @@ function App() {
           <button className={active === "report" ? "active" : ""} onClick={() => setActive("report")} disabled={!result}><span>◇</span> Founder report</button>
           <button className={active === "dashboard" ? "active" : ""} onClick={() => setActive("dashboard")}><span>▥</span> Market insights</button>
         </nav>
-        <div className="side-note"><b>Privacy</b><span>Saved analyses stay on this server. No live LLM or market search is used.</span></div>
+        <div className="side-note"><b>Privacy</b><span>Saved analyses stay on this server. {health?.openai_configured ? "Optional OpenAI report synthesis is enabled; market search is not used." : "No live LLM or market search is used."}</span></div>
       </aside>
 
       <main>
         <header className="topbar">
           <div><span className="eyebrow">DECISION WORKSPACE</span><h1>{active === "analyze" ? "Build your startup case" : active === "report" ? "Founder report" : "Market insights"}</h1></div>
-          <div className="status"><span></span> System online</div>
+          <div className="status"><span></span> {health ? "API online" : "Checking API…"} · OpenAI {health?.openai_configured ? "configured" : "not configured"}</div>
         </header>
 
         {active === "analyze" && (
           <form className="workspace" onSubmit={submit}>
             <div className="form-heading">
               <div><span className="eyebrow">STARTUP BRIEF</span><h2>Tell us about the business</h2></div>
-              <div className="required-note">At least one primary field is required</div>
+              <div className="required-note">At least one primary field is required. Add funding and dates for a more specific historical estimate.</div>
             </div>
             {error && <div className="alert">{error}</div>}
             {fieldSections.map((section) => (

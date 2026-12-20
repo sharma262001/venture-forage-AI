@@ -13,6 +13,7 @@ def test_health_endpoint():
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+    assert "openai_configured" in response.json()
 
 
 def test_dashboard_endpoint_returns_data():

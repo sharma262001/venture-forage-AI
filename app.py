@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import uuid
 from pathlib import Path
 from typing import Any
+from datetime import datetime, timezone
+
+from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,8 +19,8 @@ from dotenv import load_dotenv
 
 from agents.manager import analyze_startup
 from agents.llm import generate_llm_report
-from ml.explain import load_model
-from ml.preprocess import DEFAULT_DATA
+from ml.explain import background_available, load_model
+from ml.preprocess import prepare_model_input
 from ml.risk import predict_risk
 
 
@@ -52,6 +56,14 @@ class AnalysisInput(BaseModel):
     customer_lifetime_value_usd: float | None = Field(default=None, ge=0)
     market_size_usd: float | None = Field(default=None, ge=0)
     monthly_growth_rate: float | None = Field(default=None)
+    seed: float | None = Field(default=None, ge=0)
+    angel: float | None = Field(default=None, ge=0)
+    venture: float | None = Field(default=None, ge=0)
+    grant: float | None = Field(default=None, ge=0)
+    convertible_note: float | None = Field(default=None, ge=0)
+    equity_crowdfunding: float | None = Field(default=None, ge=0)
+    founded_year: int | None = Field(default=None, ge=1800, le=2100)
+    months_to_first_funding: float | None = Field(default=None, ge=0)
 
     @field_validator("problem", "target_customer", "industry", "market", "category")
     @classmethod
@@ -94,9 +106,21 @@ def init_database() -> None:
 init_database()
 
 
+@lru_cache(maxsize=1)
+def get_artifact() -> dict[str, Any]:
+    """Load the model once and reuse it (loading a 23 MB file on every request is slow)."""
+    return load_model(MODEL_PATH)
+
+
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "model": "real-v1"}
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "model": "real-v1",
+        "model_available": MODEL_PATH.is_file(),
+        "openai_configured": bool(os.getenv("OPENAI_API_KEY", "").strip()),
+        "openai_model": os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+    }
 
 
 @app.get("/api/dashboard")
@@ -122,11 +146,11 @@ def analyze(payload: AnalysisInput) -> dict[str, Any]:
         )
 
     try:
-        artifact = load_model(MODEL_PATH)
-        if DEFAULT_DATA.exists():
+        artifact = get_artifact()
+        if background_available():
             result = analyze_startup(idea, model_artifact=artifact)
         else:
-            risk_record = {key: idea[key] for key in artifact["feature_columns"] if key in idea}
+            risk_record = prepare_model_input(idea, artifact["config"])
             risk_assessment = predict_risk(risk_record, artifact["model"], artifact["config"])
             result = analyze_startup(idea, risk_assessment=risk_assessment)
     except FileNotFoundError:
@@ -135,7 +159,7 @@ def analyze(payload: AnalysisInput) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(error))
 
     analysis_id = str(uuid.uuid4())
-    created_at = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+    created_at = datetime.now(timezone.utc).isoformat()
     result["analysis_id"] = analysis_id
     result["created_at"] = created_at
     result["llm"] = generate_llm_report(idea, result)

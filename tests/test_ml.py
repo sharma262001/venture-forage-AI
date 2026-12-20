@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
+from pathlib import Path
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
@@ -13,10 +14,12 @@ from ml.preprocess import (
     build_preprocessor,
     feature_columns,
     load_config,
+    prepare_model_input,
     record_to_frame,
     split_data,
 )
 from ml.risk import classify_risk, predict_risk
+from ml.explain import load_model
 
 
 @pytest.fixture
@@ -139,6 +142,64 @@ def test_metrics_include_roc_and_pr_auc():
 def test_record_conversion_rejects_non_feature_fields():
     with pytest.raises(ValueError, match="non-feature"):
         record_to_frame({"status": "acquired"})
+
+
+def test_model_input_includes_supplied_features_and_derived_missing_flags():
+    config = load_config()
+    model_input = prepare_model_input(
+        {"seed": 120_000, "founded_year": 2021, "market": "Software"},
+        config,
+    )
+    assert model_input["seed"] == 120_000
+    assert model_input["founded_year"] == 2021
+    assert model_input["market"] == "Software"
+    assert model_input["seed_missing"] == 0
+    assert model_input["founded_year_missing"] == 0
+    assert model_input["founded_at_missing"] == 0
+    assert model_input["months_to_first_funding_missing"] == 1
+    assert model_input["first_funding_at_missing"] == 1
+    assert "status" not in model_input
+
+
+def test_real_model_scores_differ_for_distinct_startup_profiles():
+    model_path = Path(__file__).resolve().parents[1] / "ml" / "models" / "real-v1.joblib"
+    artifact = load_model(model_path)
+    profiles = [
+        {
+            "market": "Software",
+            "category": "Software",
+            "country_code": "USA",
+            "state_code": "CA",
+            "seed": 100_000,
+            "angel": 0,
+            "venture": 0,
+            "grant": 0,
+            "convertible_note": 0,
+            "equity_crowdfunding": 0,
+            "founded_year": 2020,
+            "months_to_first_funding": 6,
+        },
+        {
+            "market": "Software",
+            "category": "Software",
+            "country_code": "USA",
+            "state_code": "CA",
+            "seed": 0,
+            "angel": 0,
+            "venture": 10_000_000,
+            "grant": 0,
+            "convertible_note": 0,
+            "equity_crowdfunding": 0,
+            "founded_year": 2010,
+            "months_to_first_funding": 24,
+        },
+    ]
+    scores = [
+        predict_risk(prepare_model_input(profile, artifact["config"]), artifact["model"], artifact["config"])
+        ["success_probability"]
+        for profile in profiles
+    ]
+    assert scores[0] != scores[1]
 
 
 def test_fitted_model_probabilities_and_risk_are_valid(startup_rows):

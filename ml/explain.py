@@ -9,6 +9,28 @@ import pandas as pd
 
 from ml.preprocess import DEFAULT_DATA, feature_columns, load_data, record_to_frame
 
+ROOT = Path(__file__).resolve().parents[1]
+# Small pre-computed background sample (features only). Created once locally by make_background_sample.py
+# so the deployed server does not need the full raw dataset to compute SHAP values.
+BACKGROUND_SAMPLE = ROOT / "ml" / "models" / "real-v1-background.csv"
+
+
+def background_available() -> bool:
+    """True when SHAP can be computed: either the small sample or the full raw dataset exists."""
+    return BACKGROUND_SAMPLE.exists() or Path(DEFAULT_DATA).exists()
+
+
+def _load_background(features: list[str], config: dict[str, Any], background_path: str | Path | None,
+                     size: int, seed: int) -> pd.DataFrame:
+    if background_path is None and BACKGROUND_SAMPLE.exists():
+        data = pd.read_csv(BACKGROUND_SAMPLE)
+        missing = sorted(set(features).difference(data.columns))
+        if missing:
+            raise ValueError(f"Background sample is missing feature columns: {missing}")
+    else:
+        data = load_data(DEFAULT_DATA if background_path is None else background_path, config)
+    return data[features].sample(n=min(size, len(data)), random_state=seed)
+
 
 def load_model(path: str | Path) -> dict[str, Any]:
     artifact = joblib.load(path)
@@ -25,7 +47,7 @@ def explain_record(
     record: dict[str, Any],
     artifact: dict[str, Any],
     *,
-    background_path: str | Path = DEFAULT_DATA,
+    background_path: str | Path | None = None,
     background_size: int = 100,
     top_n: int = 10,
 ) -> dict[str, Any]:
@@ -35,11 +57,7 @@ def explain_record(
     features = feature_columns(config)
     missing = sorted(set(features).difference(record))
     frame = record_to_frame(record, config)
-    background_data = load_data(background_path, config)
-    background = background_data[features].sample(
-        n=min(background_size, len(background_data)),
-        random_state=artifact.get("random_state", 42),
-    )
+    background = _load_background(features, config, background_path, background_size, artifact.get("random_state", 42))
     preprocessor = artifact["model"].named_steps["preprocessor"]
     estimator = artifact["model"].named_steps["classifier"]
     transformed_background = np.asarray(preprocessor.transform(background))
