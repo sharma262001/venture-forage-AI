@@ -155,6 +155,10 @@ function App() {
                 <span className="art-chip chip-two">06 LENSES</span>
               </div>
             </section>
+            <div className="model-note">
+              <span aria-hidden="true">i</span>
+              <p><b>What shapes the estimate?</b> The historical model uses market/category, location, founding year and early funding. Idea text and operating metrics inform the advisory sections, not the ML score; similar inputs can still receive the same estimate.</p>
+            </div>
             <div className="form-heading">
               <div><span className="eyebrow">STARTUP BRIEF</span><h2>Tell us about the business</h2><p className="form-subtitle">A little more detail helps make the assessment more specific.</p></div>
               <div className="required-note">At least one primary field is required. Add funding and dates for a more specific historical estimate.</div>
