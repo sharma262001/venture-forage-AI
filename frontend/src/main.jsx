@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
@@ -135,13 +135,28 @@ function App() {
       <main>
         <header className="topbar">
           <div><span className="eyebrow">DECISION WORKSPACE</span><h1>{active === "analyze" ? "Build your startup case" : active === "report" ? "Founder report" : "Market insights"}</h1></div>
-          <div className="status"><span></span> {health ? "API online" : "Checking API…"} · OpenAI {health?.openai_configured ? "configured" : "not configured"}</div>
+          <div className={`status ${health ? "is-online" : "is-loading"}`}><span></span> {health ? "API online" : "Checking API…"} · OpenAI {health?.openai_configured ? "configured" : "not configured"}</div>
         </header>
 
         {active === "analyze" && (
           <form className="workspace" onSubmit={submit}>
+            <section className="welcome-card">
+              <div className="welcome-copy">
+                <span className="welcome-kicker"><i /> FOUNDER DECISION STUDIO</span>
+                <h2>Turn your next big idea into a <span>clearer move.</span></h2>
+                <p>Build a sharper startup brief with evidence-aware insights across six specialist lenses.</p>
+                <div className="welcome-tags"><span>Input-specific</span><span>Historical model</span><span>No invented research</span></div>
+              </div>
+              <div className="welcome-art" aria-hidden="true">
+                <div className="art-orbit orbit-one"></div>
+                <div className="art-orbit orbit-two"></div>
+                <div className="art-core">V<span>F</span></div>
+                <span className="art-chip chip-one">01 / STRATEGY</span>
+                <span className="art-chip chip-two">06 LENSES</span>
+              </div>
+            </section>
             <div className="form-heading">
-              <div><span className="eyebrow">STARTUP BRIEF</span><h2>Tell us about the business</h2></div>
+              <div><span className="eyebrow">STARTUP BRIEF</span><h2>Tell us about the business</h2><p className="form-subtitle">A little more detail helps make the assessment more specific.</p></div>
               <div className="required-note">At least one primary field is required. Add funding and dates for a more specific historical estimate.</div>
             </div>
             {error && <div className="alert">{error}</div>}

@@ -25,15 +25,15 @@
   },
   "leakage_free_models": {
     "logistic_regression": {
-      "cv_roc_auc_mean": 0.7242434075559029,
-      "cv_roc_auc_std": 0.016690406771370982,
+      "cv_roc_auc_mean": 0.7243577056038278,
+      "cv_roc_auc_std": 0.017088222694800367,
       "test_metrics": {
         "accuracy": 0.6814932486100079,
         "precision": 0.7636932707355243,
         "recall": 0.6612466124661247,
         "f1": 0.7087872185911401,
-        "roc_auc": 0.7442821549136796,
-        "pr_auc": 0.7857471536164958,
+        "roc_auc": 0.7442782537230364,
+        "pr_auc": 0.7857443987398781,
         "confusion_matrix": [
           [
             370,
@@ -48,31 +48,31 @@
       }
     },
     "random_forest": {
-      "cv_roc_auc_mean": 0.7750426373207947,
-      "cv_roc_auc_std": 0.019091117208698362,
+      "cv_roc_auc_mean": 0.7763305496278956,
+      "cv_roc_auc_std": 0.01911527866627788,
       "test_metrics": {
-        "accuracy": 0.7251787132644957,
-        "precision": 0.7776203966005666,
-        "recall": 0.7439024390243902,
-        "f1": 0.760387811634349,
-        "roc_auc": 0.781322659675733,
-        "pr_auc": 0.8137635854826537,
+        "accuracy": 0.7212073073868149,
+        "precision": 0.7808417997097242,
+        "recall": 0.7289972899728997,
+        "f1": 0.7540294323756132,
+        "roc_auc": 0.7790651706900946,
+        "pr_auc": 0.8115146091914195,
         "confusion_matrix": [
           [
-            364,
-            157
+            370,
+            151
           ],
           [
-            189,
-            549
+            200,
+            538
           ]
         ],
         "threshold": 0.5
       }
     },
     "xgboost": {
-      "cv_roc_auc_mean": 0.7591997358241509,
-      "cv_roc_auc_std": 0.018028382418987757,
+      "cv_roc_auc_mean": 0.7625988800386504,
+      "cv_roc_auc_std": 0.017822645429977246,
       "test_metrics": {
         "accuracy": 0.7108816521048451,
         "precision": 0.7671428571428571,
@@ -97,23 +97,23 @@
   "leaky_baseline": {
     "features": 47,
     "model": "random_forest",
-    "cv_roc_auc_mean": 0.8086805334156093,
-    "cv_roc_auc_std": 0.021571667465781017,
+    "cv_roc_auc_mean": 0.8082519231406712,
+    "cv_roc_auc_std": 0.020353351114380077,
     "test_metrics": {
-      "accuracy": 0.7418586179507546,
-      "precision": 0.7840440165061898,
-      "recall": 0.7723577235772358,
-      "f1": 0.7781569965870307,
-      "roc_auc": 0.8049456694183065,
-      "pr_auc": 0.8367843909448783,
+      "accuracy": 0.73868149324861,
+      "precision": 0.7908961593172119,
+      "recall": 0.7533875338753387,
+      "f1": 0.7716863289382373,
+      "roc_auc": 0.8069014663275231,
+      "pr_auc": 0.8420927133503113,
       "confusion_matrix": [
         [
-          364,
-          157
+          374,
+          147
         ],
         [
-          168,
-          570
+          182,
+          556
         ]
       ],
       "threshold": 0.5
@@ -121,16 +121,16 @@
     "warning": "Intentionally includes post-outcome funding information; comparison only, not a valid prospective prediction model."
   },
   "leakage_comparison": {
-    "roc_auc_test_delta_leaky_minus_clean": 0.023623009742573475,
+    "roc_auc_test_delta_leaky_minus_clean": 0.02783629563742851,
     "caution": "The baseline contains post-outcome information and is not deployable."
   },
   "artifacts": {
-    "model": "C:\\Users\\princ\\OneDrive\\Desktop\\ventureforge-ai\\ml\\models\\real-v1.joblib",
+    "model": "/Users/akshaysharma/Downloads/venture-forage-AI-main/ml/models/real-v1.joblib",
     "plots": {
-      "roc_curve": "C:\\Users\\princ\\OneDrive\\Desktop\\ventureforge-ai\\reports\\generated\\roc-curve-real-v1.png",
-      "confusion_matrix": "C:\\Users\\princ\\OneDrive\\Desktop\\ventureforge-ai\\reports\\generated\\confusion-matrix-real-v1.png",
-      "feature_importance": "C:\\Users\\princ\\OneDrive\\Desktop\\ventureforge-ai\\reports\\generated\\feature-importance-real-v1.png",
-      "shap_summary": "C:\\Users\\princ\\OneDrive\\Desktop\\ventureforge-ai\\reports\\generated\\shap-summary-real-v1.png"
+      "roc_curve": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/roc-curve-real-v1.png",
+      "confusion_matrix": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/confusion-matrix-real-v1.png",
+      "feature_importance": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/feature-importance-real-v1.png",
+      "shap_summary": "/Users/akshaysharma/Downloads/venture-forage-AI-main/reports/generated/shap-summary-real-v1.png"
     }
   },
   "limitations": [
